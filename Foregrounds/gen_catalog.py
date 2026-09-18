@@ -17,7 +17,7 @@ import pandas as pd
 import yaml
 import os
 
-from astropy.coordinates import SkyCoord, Galactocentric, BarycentricTrueEcliptic
+from astropy.coordinates import SkyCoord, Galactic, BarycentricTrueEcliptic, CartesianRepresentation
 from astropy import units
 
 import argparse
@@ -75,18 +75,25 @@ if __name__ == "__main__":
     pol = 2*np.pi*rng.random(size=size)
     phase = 2*np.pi*rng.random(size=size)
 
-    XX = df.Xkpc.values.copy()  # kpc
-    YY = df.Ykpc.values.copy()  # kpc
-    ZZ = df.Zkpc.values.copy()  # kpc
+    # Sky position from the catalog's Sun-relative vector (XRel, YRel, ZRel), kpc.
+    # The Galaxy-model frame (DrawPositionsGeneralRZ.py) is right-handed with x pointing
+    # from the Galactic center TOWARD the Sun and z along the spin axis, so the Sun sits at
+    # x = +R_sun. Astropy's Galactic Cartesian frame (u, v, w) has u pointing from the Sun
+    # TOWARD the Galactic center, w toward the NGP: the two frames differ by a rotation of
+    # pi about z, i.e. u = -XRel, v = -YRel, w = ZRel. This reproduces the catalog's own
+    # Gall (+pi) / Galb columns and RRelkpc exactly. Feeding (Xkpc, Ykpc, Zkpc) to the
+    # Galactocentric frame instead placed the observer on the far side of the Galaxy.
+    XRel = df.XRelkpc.values.copy()  # kpc
+    YRel = df.YRelkpc.values.copy()  # kpc
+    ZRel = df.ZRelkpc.values.copy()  # kpc
 
     coords = SkyCoord(
-        XX, YY, ZZ, 
-        unit=(units.kpc,units.kpc,units.kpc), 
-        frame=Galactocentric
+        CartesianRepresentation(-XRel * units.kpc, -YRel * units.kpc, ZRel * units.kpc),
+        frame=Galactic
     )
-
-    Long = coords.transform_to(BarycentricTrueEcliptic).lon.radian
-    Lat = coords.transform_to(BarycentricTrueEcliptic).lat.radian
+    ecl = coords.transform_to(BarycentricTrueEcliptic)
+    Long = ecl.lon.radian
+    Lat = ecl.lat.radian
 
     dtp = [
         ('Name', '<U24'), 
