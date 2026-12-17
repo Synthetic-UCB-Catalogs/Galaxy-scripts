@@ -33,7 +33,7 @@ from rapid_code_load_T0 import load_T0_data
 #FOR VISUALS, WE USE A RIGHT-HANDED SYSTEM, WITH X POINTING AT THE SUN, Z ALIGNED WITH THE SPIN, AND THE ORIGIN AT THE GALACTIC CENTER
 
 # How to run:
-# 0) Obtain LISA Synthetic UCB Catalog-related packages: rapid_code_load_T0, get_mass_norm (https://github.com/Synthetic-UCB-Catalogs/analysis-scripts)
+# 0) Obtain rapid_code_load_T0 from https://github.com/Synthetic-UCB-Catalogs/analysis-scripts and put that repo on PYTHONPATH (get_mass_norm is included here)
 # 1) If this is the first time you run the code, set 'RecalculateNormConstants' and 'RecalculateCDFs' to True. For subsequent runs they should be False.
 # 2) Ensure that locally there is a './Simulations/' folder with T0-formatted data, with the same stucture as on Google drive
 # 3) Ensure there are mass norms defined for the population (i.e. what total Galactic mass naturally contains the current population)
@@ -697,7 +697,8 @@ if ModelParams['ImportSimulation']:
         MassNorm        = get_mass_norm(RunSubType)
     elif (RunWave == 'mass_transfer_variations'):
         MassNorm        = get_mass_norm('fiducial')
-    if (Code == 'BPASS') and ((RunWave == 'initial_condition_variations') and (RunSubType == 'fiducial')):
+    if Code == 'BPASS':
+        #BPASS mass normalisation applies to every BPASS run, not only the IC fiducial
         MassNorm = MassNorm/20.9966
         
     NStarsPerRun    = GalaxyParams['MGal']/MassNorm
